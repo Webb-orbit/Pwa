@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="V"/>
+  <meta name="theme-color" content="#7c5cfc"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <title>V</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --accent: #7c5cfc; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f0f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .app-icon {
+      width: 96px; height: 96px;
+      background: var(--accent);
+      border-radius: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.8rem;
+      margin: 0 auto 1.2rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; color: #111; margin-bottom: 0.4rem; }
+    .domain { font-size: 0.82rem; color: #888; margin-bottom: 2rem; word-break: break-all; }
+
+    /* Install banner (shown when installable) */
+    #installBanner {
+      display: none;
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+      width: 100%; max-width: 340px;
+      text-align: left;
+    }
+    #installBanner.show { display: block; }
+    .banner-title { font-size: 0.95rem; font-weight: 700; color: #111; margin-bottom: 0.2rem; }
+    .banner-sub { font-size: 0.78rem; color: #666; margin-bottom: 1rem; }
+    #installBtn {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+    }
+    #installBtn:active { opacity: 0.85; }
+
+    /* iOS instruction banner */
+    #iosBanner {
+      display: none;
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+      width: 100%; max-width: 340px;
+      text-align: left;
+    }
+    #iosBanner.show { display: block; }
+    .ios-title { font-size: 0.95rem; font-weight: 700; color: #111; margin-bottom: 0.8rem; }
+    .ios-step { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.6rem; font-size: 0.82rem; color: #333; line-height: 1.4; }
+    .ios-num { background: var(--accent); color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+    /* Already installed notice */
+    #installedNotice {
+      display: none;
+      background: #e8fdf0;
+      border: 1px solid #a8e6bf;
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.82rem;
+      color: #1a7a40;
+      margin-bottom: 1.5rem;
+      width: 100%; max-width: 340px;
+    }
+    #installedNotice.show { display: block; }
+
+    .open-btn {
+      display: inline-block;
+      padding: 0.85rem 2.5rem;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      margin-bottom: 1rem;
+      transition: opacity 0.2s;
+    }
+    .open-btn:active { opacity: 0.85; }
+    .note { font-size: 0.72rem; color: #aaa; max-width: 280px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <div class="app-icon">🌐</div>
+  <h1>V</h1>
+  <p class="domain">https://vercel.com</p>
+
+  <!-- Android/Desktop install prompt -->
+  <div id="installBanner">
+    <div class="banner-title">📲 Install V</div>
+    <div class="banner-sub">Add to your home screen for the full app experience — works offline too.</div>
+    <button id="installBtn" onclick="triggerInstall()">Install App</button>
+  </div>
+
+  <!-- iOS Safari instructions -->
+  <div id="iosBanner">
+    <div class="ios-title">📲 Add to Home Screen</div>
+    <div class="ios-step"><span class="ios-num">1</span><span>Tap the <strong>Share</strong> button <strong>⎙</strong> at the bottom of Safari</span></div>
+    <div class="ios-step"><span class="ios-num">2</span><span>Scroll down and tap <strong>"Add to Home Screen"</strong></span></div>
+    <div class="ios-step"><span class="ios-num">3</span><span>Tap <strong>"Add"</strong> — the app will appear on your home screen</span></div>
+  </div>
+
+  <!-- Already installed -->
+  <div id="installedNotice">✅ App is already installed on your device!</div>
+
+  <a class="open-btn" href="https://vercel.com" id="openLink">Open V</a>
+  <p class="note">Deploy this folder to an HTTPS server, then visit on your phone to install.</p>
+
+  <script>
+    var deferredPrompt = null;
+
+    // Detect if already running as installed PWA
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      document.getElementById('installedNotice').classList.add('show');
+      // Auto-open the target site when running as installed app
+      setTimeout(function(){ window.location.href = 'https://vercel.com'; }, 800);
+    }
+
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').catch(function(e){ console.warn('SW:', e); });
+    }
+
+    // Android/Chrome install prompt
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+
+    window.addEventListener('appinstalled', function() {
+      document.getElementById('installBanner').classList.remove('show');
+      document.getElementById('installedNotice').classList.add('show');
+      deferredPrompt = null;
+    });
+
+    function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(result) {
+        if (result.outcome === 'accepted') {
+          document.getElementById('installBanner').classList.remove('show');
+        }
+        deferredPrompt = null;
+      });
+    }
+
+    // iOS Safari detection — show manual steps
+    var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var isInStandaloneMode = window.navigator.standalone;
+    if (isIos && !isInStandaloneMode) {
+      document.getElementById('iosBanner').classList.add('show');
+    }
+  </script>
+</body>
+</html>
